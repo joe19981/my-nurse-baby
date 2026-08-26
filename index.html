@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#a45c9f">
+  <meta name="description" content="我的護理師寶包－護理師班內工作小助手">
+  <title>我的護理師寶包</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="brand" href="#shift" aria-label="我的護理師寶包首頁">
+        <span class="brand-mark" aria-hidden="true">♥</span>
+        <span>我的護理師寶包</span>
+      </a>
+      <div class="header-actions">
+        <span id="today-label" class="today-label"></span>
+        <button id="theme-button" class="icon-button" type="button" aria-label="切換深色模式">◐</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section id="shift-page" class="page is-active" data-page="shift" aria-labelledby="shift-title">
+        <div class="shift-card">
+          <div class="shift-eyebrow">
+            <span><span class="status-dot"></span><span id="shift-state-label">白班班表</span></span>
+            <button id="edit-shift-button" class="text-button on-dark" type="button">本月班表</button>
+          </div>
+          <h1 id="shift-title">再撐一下，快下班了</h1>
+          <p id="shift-countdown">正在計算距離下班時間…</p>
+          <div class="progress" role="progressbar" aria-label="班別完成進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="shift-progress"></span>
+          </div>
+          <div class="progress-meta">
+            <span id="shift-percentage">已完成 0%</span>
+            <span id="shift-elapsed">0h 0m</span>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="section-heading">
+            <div><p class="kicker">本班重點</p><h2>接下來</h2></div>
+            <button class="text-button" type="button" data-navigate="tasks">查看全部</button>
+          </div>
+          <div id="upcoming-list" class="task-list"></div>
+          <div id="upcoming-empty" class="empty-state" hidden>
+            <span aria-hidden="true">✓</span>
+            <p>目前沒有未完成任務</p>
+          </div>
+        </section>
+
+        <section class="quick-grid" aria-label="快速工具">
+          <button class="quick-action" type="button" data-navigate="handover"><span aria-hidden="true">▤</span><strong>整理交班</strong><small>將零散筆記變成草稿</small></button>
+          <button class="quick-action" type="button" data-navigate="calculator"><span aria-hidden="true">＋</span><strong>護理計算機</strong><small>滴速、輸注時間與換算</small></button>
+        </section>
+      </section>
+
+      <section id="tasks-page" class="page" data-page="tasks" aria-labelledby="tasks-title">
+        <div class="page-heading">
+          <div><p class="kicker">今晚任務</p><h1 id="tasks-title">班內待辦</h1><p id="task-summary" class="muted"></p></div>
+          <button id="open-task-dialog" class="primary-button compact" type="button">＋ 新增</button>
+        </div>
+        <div class="filter-tabs" role="group" aria-label="篩選任務">
+          <button class="filter-tab is-active" type="button" data-filter="all">全部</button>
+          <button class="filter-tab" type="button" data-filter="open">未完成</button>
+          <button class="filter-tab" type="button" data-filter="done">已完成</button>
+        </div>
+        <section class="panel task-panel">
+          <div id="task-list" class="task-list"></div>
+          <div id="task-empty" class="empty-state" hidden><span aria-hidden="true">☾</span><p>這個分類目前沒有任務</p></div>
+        </section>
+      </section>
+
+      <section id="icu-page" class="page" data-page="icu" aria-labelledby="icu-title">
+        <div class="page-heading">
+          <div><p class="kicker">成人 ICU 通用版</p><h1 id="icu-title">病床工作區</h1><p class="muted">以床號代稱整理本班事項，請勿輸入姓名或病歷號。</p></div>
+          <button id="add-bed-button" class="primary-button compact" type="button">＋ 病床</button>
+        </div>
+        <div id="bed-tabs" class="bed-tabs" role="tablist" aria-label="選擇病床"></div>
+        <div id="icu-workspace">
+          <div class="workspace-toolbar">
+            <div><span class="muted">目前病床</span><strong id="active-bed-label">尚未建立</strong></div>
+            <button id="clear-bed-button" class="danger-text-button" type="button">清除本床資料</button>
+          </div>
+          <div class="workspace-tabs" role="tablist" aria-label="病床工具">
+            <button class="workspace-tab is-active" type="button" data-workspace-tab="timeline">本班時間軸</button>
+            <button class="workspace-tab" type="button" data-workspace-tab="devices">管路與設備</button>
+          </div>
+          <section class="workspace-panel is-active" data-workspace-panel="timeline">
+            <div class="section-heading"><div><p class="kicker">依時間排列</p><h2>本班事項</h2></div><button id="add-timeline-button" class="text-button" type="button">＋ 新增事項</button></div>
+            <div id="icu-timeline" class="icu-timeline"></div>
+            <div id="timeline-empty" class="empty-state"><span aria-hidden="true">◷</span><p>建立這床的第一個本班事項</p></div>
+          </section>
+          <section class="workspace-panel" data-workspace-panel="devices">
+            <div class="section-heading"><div><p class="kicker">只記錄確認狀態</p><h2>Lines／Tubes／Drains</h2></div><button id="add-device-button" class="text-button" type="button">＋ 自訂</button></div>
+            <div id="device-checklist" class="device-checklist"></div>
+            <p class="device-caption">此處不提供拔管、處置或更換時機建議，請依醫囑與單位規範執行。</p>
+          </section>
+        </div>
+        <div id="icu-empty" class="panel empty-state"><span aria-hidden="true">＋</span><p>先新增床號代稱，例如 ICU-01</p></div>
+      </section>
+
+      <section id="handover-page" class="page" data-page="handover" aria-labelledby="handover-title">
+        <div class="page-heading handover-heading">
+          <div><p class="kicker">文字輔助</p><h1 id="handover-title">交班整理</h1><p class="muted">把零散筆記整理成容易核對的交班草稿。</p></div>
+          <button id="open-handover-guide" class="guide-button" type="button"><span aria-hidden="true">?</span>整理方式</button>
+        </div>
+        <section class="panel form-panel icu-handover-form">
+          <div class="field-grid">
+            <label class="field-label">床號代稱<select id="handover-bed"></select></label>
+            <label class="field-label">本班狀態<select id="handover-status"><option>穩定</option><option>需密切追蹤</option><option>狀況變化中</option><option>請自行描述</option></select></label>
+          </div>
+          <label class="field-label">本班重大事件<textarea id="handover-events" rows="3" placeholder="只輸入需要交班的客觀事件"></textarea></label>
+          <div class="field-grid">
+            <label class="field-label">Neuro／鎮靜<textarea id="handover-neuro" rows="4" placeholder="意識、疼痛、鎮靜評估等"></textarea></label>
+            <label class="field-label">Airway／呼吸<textarea id="handover-respiratory" rows="4" placeholder="氣道、呼吸器與呼吸狀況"></textarea></label>
+            <label class="field-label">Circulation<textarea id="handover-circulation" rows="4" placeholder="循環與持續輸注重點"></textarea></label>
+            <label class="field-label">I/O／腎臟<textarea id="handover-io" rows="4" placeholder="輸入輸出與待追蹤事項"></textarea></label>
+          </div>
+          <label class="field-label">待追蹤／待確認<textarea id="handover-pending" rows="3" placeholder="檢驗、影像、處置或其他待辦"></textarea></label>
+          <label class="field-label">家屬溝通<textarea id="handover-family" rows="2" placeholder="僅記錄需要交接的溝通事項"></textarea></label>
+          <div class="form-footer"><span class="muted">不輸入姓名、病歷號等識別資料</span><button id="organize-button" class="primary-button" type="button">產生 ICU 交班草稿</button></div>
+        </section>
+        <section id="handover-result-panel" class="panel result-panel" hidden aria-live="polite">
+          <div class="section-heading"><div><p class="kicker">整理結果</p><h2>交班草稿</h2></div><button id="copy-handover-button" class="text-button" type="button">複製</button></div>
+          <div id="handover-result" class="handover-result"></div>
+        </section>
+        <div class="safety-note"><span aria-hidden="true">!</span><p><strong>請務必人工確認</strong><br>此功能只整理輸入文字，不提供診斷、用藥或處置建議，也不應輸入可識別病患身分的資料。</p></div>
+      </section>
+
+      <section id="calculator-page" class="page" data-page="calculator" aria-labelledby="calculator-title">
+        <div class="page-heading simple"><div><p class="kicker">固定公式</p><h1 id="calculator-title">護理計算機</h1><p class="muted">計算結果請依醫囑、設備與院內規範核對。</p></div></div>
+        <div class="calculator-tabs" role="tablist" aria-label="計算類型">
+          <button class="calculator-tab is-active" type="button" role="tab" aria-selected="true" data-calculator="drip">點滴滴速</button>
+          <button class="calculator-tab" type="button" role="tab" aria-selected="false" data-calculator="time">輸注時間</button>
+        </div>
+        <section class="panel form-panel calculator-form is-active" data-calculator-panel="drip">
+          <div class="field-grid">
+            <label class="field-label">總液量 <span>mL</span><input id="drip-volume" type="number" min="0" step="1" value="500"></label>
+            <label class="field-label">輸注時間 <span>hr</span><input id="drip-hours" type="number" min="0.1" step="0.1" value="8"></label>
+          </div>
+          <label class="field-label">輸液器滴係數 <span>gtt/mL</span><select id="drip-factor"><option value="10">10 gtt/mL</option><option value="15">15 gtt/mL</option><option value="20" selected>20 gtt/mL</option><option value="60">60 gtt/mL</option></select></label>
+          <div class="calculation-result"><span>計算滴速</span><strong id="drip-result">21 <small>滴／分</small></strong><p>公式：液量 × 滴係數 ÷（時間 × 60）</p></div>
+        </section>
+        <section class="panel form-panel calculator-form" data-calculator-panel="time">
+          <div class="field-grid">
+            <label class="field-label">總液量 <span>mL</span><input id="time-volume" type="number" min="0" step="1" value="500"></label>
+            <label class="field-label">流速 <span>mL/hr</span><input id="time-rate" type="number" min="0.1" step="0.1" value="125"></label>
+          </div>
+          <div class="calculation-result"><span>預計輸注時間</span><strong id="time-result">4 <small>小時 0 分</small></strong><p>公式：總液量 ÷ 每小時流速</p></div>
+        </section>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="主要功能">
+      <button class="nav-button is-active" type="button" data-page-target="shift" aria-current="page"><span aria-hidden="true">☾</span><small>班別</small></button>
+      <button class="nav-button" type="button" data-page-target="tasks"><span aria-hidden="true">✓</span><small>待辦</small></button>
+      <button class="nav-button" type="button" data-page-target="icu"><span aria-hidden="true">✚</span><small>病床</small></button>
+      <button class="nav-button" type="button" data-page-target="handover"><span aria-hidden="true">▤</span><small>交班</small></button>
+      <button class="nav-button" type="button" data-page-target="calculator"><span aria-hidden="true">＋</span><small>計算</small></button>
+    </nav>
+  </div>
+
+  <dialog id="task-dialog">
+    <form id="task-form" method="dialog">
+      <div class="dialog-heading"><div><p class="kicker">本班待辦</p><h2>新增任務</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="關閉">×</button></div>
+      <label class="field-label">任務名稱<input id="task-name" type="text" required maxlength="60" placeholder="例如：8床 · 再量體溫"></label>
+      <div class="field-grid">
+        <label class="field-label">時間<input id="task-time" type="time" required value="22:00"></label>
+        <label class="field-label">備註<input id="task-note" type="text" maxlength="40" placeholder="例如：追蹤紀錄"></label>
+      </div>
+      <div class="dialog-actions"><button class="secondary-button" type="button" data-close-dialog>取消</button><button class="primary-button" type="submit">新增任務</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="shift-dialog" class="schedule-dialog">
+    <form id="shift-form" method="dialog">
+      <div class="dialog-heading"><div><p class="kicker">固定白班 07:30–15:30</p><h2>輸入每月班表</h2></div><button class="icon-button" type="button" data-close-shift aria-label="關閉">×</button></div>
+      <label class="field-label">班表月份<input id="schedule-month" type="month" required></label>
+      <div class="schedule-help">點選月曆中的上班日，或在下方一次輸入日期。</div>
+      <div class="calendar-weekdays" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+      <div id="schedule-calendar" class="schedule-calendar" aria-label="選擇上班日期"></div>
+      <label class="field-label">快速輸入日期 <span>使用逗號或空格分隔</span><input id="schedule-days-input" type="text" inputmode="numeric" placeholder="例如：1, 2, 5, 6, 9, 10"></label>
+      <p id="schedule-selection-summary" class="schedule-summary" aria-live="polite">尚未選擇上班日</p>
+      <div class="dialog-actions"><button class="secondary-button" type="button" data-close-shift>取消</button><button class="primary-button" type="submit">儲存本月班表</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="handover-guide-dialog" class="guide-dialog">
+    <div class="guide-content">
+      <div class="dialog-heading">
+        <div><p class="kicker">快速小教學</p><h2>交班草稿如何整理？</h2></div>
+        <button class="icon-button" type="button" data-close-guide aria-label="關閉教學">×</button>
+      </div>
+      <p class="muted">內容依 ICU 系統式欄位組成交班草稿，所有處理都留在你的瀏覽器中。</p>
+      <ol class="guide-steps">
+        <li><span>1</span><div><strong>先選床號代稱</strong><p>床號來自病床工作區，請勿輸入姓名或病歷號。</p></div></li>
+        <li><span>2</span><div><strong>依系統填寫重點</strong><p>將內容分別填入 Neuro、Airway、Circulation、I/O 等欄位。</p></div></li>
+        <li><span>3</span><div><strong>帶入設備確認</strong><p>這床已勾選的 Lines／Tubes／Drains 會一併列入草稿。</p></div></li>
+        <li><span>4</span><div><strong>逐項核對再交班</strong><p>系統只重新排版輸入內容，不會自行補寫判斷或建議。</p></div></li>
+      </ol>
+      <div class="guide-example">
+        <div><strong>輸入範例</strong><pre>床號：ICU-01
+Neuro：本班紀錄…
+Airway：本班紀錄…
+待追蹤：檢驗結果</pre></div>
+        <span aria-hidden="true">→</span>
+        <div><strong>整理方向</strong><pre>基本資訊
+• ICU-01
+Neuro／鎮靜
+• 原始輸入內容
+待追蹤／待確認
+• 檢驗結果</pre></div>
+      </div>
+      <div class="guide-warning"><span aria-hidden="true">!</span><p>整理結果只是草稿。使用前請逐項對照原始資料，不可當作診斷、用藥或處置建議。</p></div>
+      <button class="primary-button guide-done" type="button" data-close-guide>我知道了</button>
+    </div>
+  </dialog>
+
+  <dialog id="bed-dialog">
+    <form id="bed-form" method="dialog">
+      <div class="dialog-heading"><div><p class="kicker">禁止輸入病患姓名</p><h2>新增床號代稱</h2></div><button class="icon-button" type="button" data-close-bed aria-label="關閉">×</button></div>
+      <label class="field-label">床號代稱<input id="bed-name-input" type="text" required maxlength="16" placeholder="例如：ICU-01"></label>
+      <div class="dialog-actions"><button class="secondary-button" type="button" data-close-bed>取消</button><button class="primary-button" type="submit">建立病床</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="timeline-dialog">
+    <form id="timeline-form" method="dialog">
+      <div class="dialog-heading"><div><p class="kicker">目前病床事項</p><h2>新增時間軸</h2></div><button class="icon-button" type="button" data-close-timeline aria-label="關閉">×</button></div>
+      <div class="field-grid"><label class="field-label">時間<input id="timeline-time" type="time" value="08:00" required></label><label class="field-label">分類<select id="timeline-category"><option>評估</option><option>用藥</option><option>檢驗</option><option>翻身／照護</option><option>紀錄</option><option>其他</option></select></label></div>
+      <label class="field-label">事項<input id="timeline-title" type="text" required maxlength="60" placeholder="例如：追蹤檢驗結果"></label>
+      <div class="dialog-actions"><button class="secondary-button" type="button" data-close-timeline>取消</button><button class="primary-button" type="submit">新增</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
