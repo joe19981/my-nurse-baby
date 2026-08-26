@@ -105,6 +105,45 @@ function isScheduled(date = new Date()) {
   return (state.schedules[localMonthKey(date)] || []).includes(date.getDate());
 }
 
+function tomorrowInfo() {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const scheduled = isScheduled(tomorrow);
+  const dateLabel = new Intl.DateTimeFormat("zh-TW", { month: "numeric", day: "numeric", weekday: "short" }).format(tomorrow);
+  return {
+    scheduled,
+    dateLabel,
+    title: scheduled ? "寶鼻明天 07:30 要上白班" : "寶鼻明天放假囉！",
+    detail: scheduled ? "記得早點休息，鬧鐘也要設定好 ♡" : "今晚可以放心休息，安排喜歡的事情吧 ♡"
+  };
+}
+
+function updateTomorrowReminder() {
+  const info = tomorrowInfo();
+  document.querySelector("#tomorrow-title").textContent = info.title;
+  document.querySelector("#tomorrow-detail").textContent = `${info.dateLabel} · ${info.detail}`;
+  const button = document.querySelector("#notification-button");
+  if (!("Notification" in window)) {
+    button.textContent = "此瀏覽器不支援";
+    button.disabled = true;
+  } else if (Notification.permission === "granted") {
+    button.textContent = "通知已開啟";
+    button.disabled = true;
+  } else if (Notification.permission === "denied") {
+    button.textContent = "通知已封鎖";
+    button.disabled = true;
+  }
+}
+
+function showTomorrowNotificationOnce() {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const todayKey = new Date().toISOString().slice(0, 10);
+  if (localStorage.getItem("nurse-buddy-last-reminder") === todayKey) return;
+  const info = tomorrowInfo();
+  new Notification("我的護理師寶包", { body: `${info.title}｜${info.detail}`, tag: "tomorrow-shift" });
+  localStorage.setItem("nurse-buddy-last-reminder", todayKey);
+}
+
 function updateShift() {
   const { now, start, end } = getShiftTimes();
   const total = end - start;
@@ -310,6 +349,7 @@ document.querySelector("#shift-form").addEventListener("submit", event => {
   writeStorage("nurse-buddy-schedules", state.schedules);
   shiftDialog.close();
   updateShift();
+  updateTomorrowReminder();
   showToast("本月班表已儲存");
 });
 
@@ -412,6 +452,16 @@ document.querySelector("#theme-button").addEventListener("click", () => {
   document.documentElement.dataset.theme = next;
   localStorage.setItem("nurse-buddy-theme", next);
 });
+document.querySelector("#notification-button").addEventListener("click", async () => {
+  if (!("Notification" in window)) return;
+  const permission = await Notification.requestPermission();
+  updateTomorrowReminder();
+  if (permission === "granted") {
+    localStorage.removeItem("nurse-buddy-last-reminder");
+    showTomorrowNotificationOnce();
+    showToast("明日班表通知已開啟");
+  }
+});
 
 const today = new Intl.DateTimeFormat("zh-TW", { month: "numeric", day: "numeric", weekday: "short" }).format(new Date());
 document.querySelector("#today-label").textContent = today;
@@ -420,6 +470,8 @@ renderTasks();
 calculateDrip();
 calculateTime();
 updateShift();
+updateTomorrowReminder();
+showTomorrowNotificationOnce();
 setInterval(updateShift, 60000);
 renderBeds();
 navigate(["shift", "tasks", "icu", "handover", "calculator"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "shift");
